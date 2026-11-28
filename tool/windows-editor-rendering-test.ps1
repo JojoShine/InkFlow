@@ -172,7 +172,7 @@ function Assert-Rendering($window,$editor,$name,$expected) {
 foreach ($theme in @('paper','forest','night')) {
   [IO.File]::WriteAllText($chapter,$text,[Text.UTF8Encoding]::new($false))
   @{version=1;appearance=@{presetId=$theme};layout=@{};recentWorks=@(@{path=$work;workId=$workId;title='渲染测试';chapterId=$chapterId})} | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 (Join-Path $root 'device-preferences.json')
-  $expected = switch ($theme) { 'paper' { @(255,253,248) }; 'forest' { @(248,250,243) }; 'night' { @(45,41,37) } }
+  $expected = switch ($theme) { 'paper' { @(255,255,255) }; 'forest' { @(248,250,243) }; 'night' { @(45,41,37) } }
   $process = Start-Process $Executable -WorkingDirectory (Split-Path $Executable) -PassThru
   try {
     # Native controls are created after preferences and the work have loaded.

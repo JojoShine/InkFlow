@@ -320,7 +320,7 @@ void NativeNovelEditor::Configure(const Map& args) {
   paragraph.bLineSpacingRule = 4;
   paragraph.dyLineSpacing = static_cast<LONG>(size * Number(args, "lineHeight", 1.8) * 15);
   SendMessage(editor_, EM_SETPARAFORMAT, 0, reinterpret_cast<LPARAM>(&paragraph));
-  SendMessage(editor_, EM_SETBKGNDCOLOR, 0, Color(Number(args, "backgroundColor", 0xfffffdf8)));
+  SendMessage(editor_, EM_SETBKGNDCOLOR, 0, Color(Number(args, "backgroundColor", 0xffffffff)));
   SendMessage(editor_, EM_EXSETSEL, 0, reinterpret_cast<LPARAM>(&selection));
   ApplyTextInsets();
   if (document) {
