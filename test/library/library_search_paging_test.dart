@@ -90,8 +90,12 @@ void main() {
     final cover = find.descendant(of: card, matching: find.byType(BookCover));
     final coverSize = tester.getSize(cover);
     expect(coverSize.width / coverSize.height, closeTo(2 / 3, .01));
-    expect(coverSize.width, lessThanOrEqualTo(144));
-    expect(tester.getSize(card).height, lessThanOrEqualTo(275));
+    expect(coverSize.width, inInclusiveRange(176, 184));
+    expect(tester.getSize(card).height, lessThanOrEqualTo(362));
+    final synopsisText = tester.widget<Text>(
+      find.descendant(of: card, matching: find.text('一段故事简介')),
+    );
+    expect(synopsisText.maxLines, 2);
     expect(tester.getRect(cover).left, closeTo(tester.getRect(card).left, .1));
     expect(
       tester.getRect(cover).right,
@@ -113,7 +117,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop cards fit five or six books with compact spacing', (
+  testWidgets('desktop cards fit four or five wider books with balanced spacing', (
     tester,
   ) async {
     await showLibrary(tester);
@@ -128,12 +132,12 @@ void main() {
       final firstRow = rects
           .where((rect) => (rect.top - rects.first.top).abs() < 1)
           .toList();
-      expect(firstRow.length, inInclusiveRange(5, 6), reason: 'width=$width');
+      expect(firstRow.length, inInclusiveRange(4, 5), reason: 'width=$width');
       for (var i = 1; i < firstRow.length; i++) {
-        expect(firstRow[i].left - firstRow[i - 1].right, closeTo(16, .1));
+        expect(firstRow[i].left - firstRow[i - 1].right, closeTo(18, .1));
       }
       for (final rect in rects) {
-        expect(rect.width, lessThanOrEqualTo(144));
+        expect(rect.width, inInclusiveRange(176, 184));
         expect(rect.width / rect.height, closeTo(2 / 3, .01));
       }
       expect(tester.takeException(), isNull);
@@ -343,7 +347,7 @@ void main() {
       await showLibrary(tester);
       tester.view.physicalSize = const Size(1040, 1000);
       await tester.pumpAndSettle();
-      final trigger = find.byTooltip('作品06 的作品操作');
+      final trigger = find.byTooltip('作品04 的作品操作');
       final button = tester.getRect(trigger);
       await tester.tap(trigger);
       await tester.pumpAndSettle();

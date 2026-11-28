@@ -14,8 +14,10 @@ import '../../app/ink_icons.dart';
 import '../preferences/device_preferences.dart';
 
 const _bookCoverAspectRatio = 2 / 3;
-const _bookInfoHeight = 32.0;
-const _bookSynopsisHeight = 24.0;
+const _bookCardMaxWidth = 184.0;
+const _bookCardSpacing = 18.0;
+const _bookInfoHeight = 34.0;
+const _bookSynopsisHeight = 48.0;
 const _currentBookHeight = 160.0;
 
 class LibraryScreen extends StatefulWidget {
@@ -215,14 +217,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
                               : LayoutBuilder(
                                   builder: (context, constraints) {
                                     final columns =
-                                        ((constraints.maxWidth + 16) / 160)
+                                        ((constraints.maxWidth +
+                                                    _bookCardSpacing) /
+                                                (_bookCardMaxWidth +
+                                                    _bookCardSpacing))
                                             .floor()
-                                            .clamp(1, 6);
+                                            .clamp(1, 5);
                                     final cardWidth =
                                         ((constraints.maxWidth -
-                                                    16 * (columns - 1)) /
+                                                    _bookCardSpacing *
+                                                        (columns - 1)) /
                                                 columns)
-                                            .clamp(0.0, 144.0);
+                                            .clamp(0.0, _bookCardMaxWidth);
                                     final cardHeight =
                                         cardWidth / _bookCoverAspectRatio +
                                         _bookInfoHeight +
@@ -232,13 +238,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                                       child: SizedBox(
                                         width:
                                             columns * cardWidth +
-                                            16 * (columns - 1),
+                                            _bookCardSpacing * (columns - 1),
                                         child: Wrap(
                                           key: const ValueKey(
                                             'library-card-grid',
                                           ),
-                                          spacing: 16,
-                                          runSpacing: 16,
+                                          spacing: _bookCardSpacing,
+                                          runSpacing: _bookCardSpacing,
                                           children: [
                                             for (final entry in pageEntries)
                                               SizedBox(
@@ -653,19 +659,24 @@ Future<void> _openRecent(
 });
 
 class _WorkSynopsis extends StatelessWidget {
-  const _WorkSynopsis({required this.text, this.fontSize = 13});
+  const _WorkSynopsis({
+    required this.text,
+    this.fontSize = 12,
+    this.maxLines = 2,
+  });
   final String text;
   final double fontSize;
+  final int maxLines;
 
   @override
   Widget build(BuildContext context) => Text(
     text,
-    maxLines: 1,
+    maxLines: maxLines,
     overflow: TextOverflow.ellipsis,
     style: TextStyle(
       color: InkPalette.of(context).muted,
       fontSize: fontSize,
-      height: 1.6,
+      height: 1.48,
     ),
   );
 }
@@ -712,7 +723,7 @@ class _WorkCard extends StatelessWidget {
                 SizedBox(
                   height: _bookInfoHeight,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 10, right: 4),
+                    padding: const EdgeInsets.only(left: 12, right: 4, top: 2),
                     child: Row(
                       children: [
                         Expanded(
@@ -720,7 +731,10 @@ class _WorkCard extends StatelessWidget {
                             entry.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 14, height: 1.4),
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              height: 1.35,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -734,14 +748,18 @@ class _WorkCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (entry.details.synopsis.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: _WorkSynopsis(
-                      text: entry.details.synopsis,
-                      fontSize: 12,
-                    ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    child: entry.details.synopsis.isNotEmpty
+                        ? _WorkSynopsis(
+                            text: entry.details.synopsis,
+                            fontSize: 12,
+                            maxLines: 2,
+                          )
+                        : const SizedBox.shrink(),
                   ),
+                ),
               ],
             ),
           ),
