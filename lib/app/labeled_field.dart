@@ -14,13 +14,14 @@ class LabeledField extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
-            height: 1.4,
-            color: InkPalette.of(context).ink,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w500,
+            height: 1.35,
+            color: InkPalette.of(context).muted,
           ),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
       Semantics(label: label, child: child),
     ],
   );

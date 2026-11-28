@@ -18,6 +18,7 @@ class NovelEditor extends StatefulWidget {
     required this.layout,
     required this.textColor,
     required this.backgroundColor,
+    this.selectionColor,
     this.onSave,
     this.onExitFocus,
     this.onFileAction,
@@ -30,6 +31,7 @@ class NovelEditor extends StatefulWidget {
   final EditorLayoutSettings layout;
   final Color textColor;
   final Color backgroundColor;
+  final Color? selectionColor;
   final Future<void> Function()? onSave;
   final VoidCallback? onExitFocus;
   final Future<void> Function(String)? onFileAction;
@@ -133,6 +135,8 @@ class _NovelEditorState extends State<NovelEditor> with WidgetsBindingObserver {
     'scrollbarGutter': _gutter,
     'textColor': widget.textColor.toARGB32(),
     'backgroundColor': widget.backgroundColor.toARGB32(),
+    if (widget.selectionColor case final Color selection)
+      'selectionColor': selection.toARGB32(),
   };
 
   Map<String, Object> get _document => {
@@ -464,7 +468,9 @@ class _NovelEditorState extends State<NovelEditor> with WidgetsBindingObserver {
     if (!mapEquals(oldWidget.layout.toJson(), widget.layout.toJson()) ||
         oldWidget.textColor.toARGB32() != widget.textColor.toARGB32() ||
         oldWidget.backgroundColor.toARGB32() !=
-            widget.backgroundColor.toARGB32()) {
+            widget.backgroundColor.toARGB32() ||
+        oldWidget.selectionColor?.toARGB32() !=
+            widget.selectionColor?.toARGB32()) {
       _channel?.invokeMethod<void>('configure', _configuration).then((_) {
         if (mounted && !_windowsVisible) unawaited(_captureSnapshot());
       });

@@ -29,6 +29,10 @@ import 'work_load_progress.dart';
 import '../ai/ai_controller.dart';
 import '../../core/storage/work_key.dart';
 
+enum LeftSidebarSection { chapters, codex }
+
+enum NoteViewMode { edit, split, preview }
+
 class WorkbenchController extends ChangeNotifier {
   WorkbenchController(
     this.dataRoot, {
@@ -209,7 +213,11 @@ class WorkbenchController extends ChangeNotifier {
       libraryVisible = true,
       leftVisible = true,
       focusMode = false;
+  LeftSidebarSection leftSection = LeftSidebarSection.chapters;
+  NoteViewMode noteViewMode = NoteViewMode.edit;
+  NoteViewMode _preferredNoteViewMode = NoteViewMode.split;
   NoteKind? panel = NoteKind.outline;
+  bool rightNotesAllKinds = true;
   bool workMenuOpen = false;
   String? notice;
   int chapterWords = 0;
@@ -220,6 +228,7 @@ class WorkbenchController extends ChangeNotifier {
   bool _scanCopiesNeeded = false;
   String _observedText = '';
   String? _activeChapterId;
+  String? _activeNoteId;
   String? _selectedVolumeId;
   String? get activeVolumeId {
     final target = work;
@@ -248,6 +257,16 @@ class WorkbenchController extends ChangeNotifier {
             .toString();
   String? get activeChapterId => _activeChapterId;
   ChapterRecord? get activeChapter => work?.chapters[_activeChapterId];
+  String? get activeNoteId => _activeNoteId;
+  NoteRecord? get activeNote {
+    final id = _activeNoteId;
+    if (id == null) return null;
+    final found = notes?.find(id);
+    if (found == null || found.isDeleted) return null;
+    return found;
+  }
+
+  bool get editingNoteInMain => activeNote != null;
   List<ChapterRecord> get liveChapters => work == null
       ? []
       : work!.manifest.chapterIds
@@ -266,6 +285,7 @@ class WorkbenchController extends ChangeNotifier {
   AppearanceSettings get appearance => preferences.appearance;
   bool _beforeFocusLeft = true;
   NoteKind? _beforeFocusPanel;
+  bool _beforeFocusAllKinds = true;
   bool _disposed = false;
   String _bookmark = '';
   bool _remember = true;
@@ -430,7 +450,9 @@ class WorkbenchController extends ChangeNotifier {
       _bookmark = bookmark;
       _remember = remember;
       _activeChapterId = null;
+      _activeNoteId = null;
       _selectedVolumeId = null;
+      leftSection = LeftSidebarSection.chapters;
       _counts.clear();
       _countGenerations.clear();
       notes = NotesController(next, history, workKey)
@@ -586,15 +608,78 @@ class WorkbenchController extends ChangeNotifier {
   }
 
   Future<void> selectChapter(String id) async {
-    if (id == _activeChapterId) {
+    final returningFromNote = _activeNoteId != null;
+    if (id == _activeChapterId && !returningFromNote) {
       cancelLoad();
       return;
     }
     _metadataPaused = false;
     final generation = ++_loadGeneration;
     if (!await flushAll() || generation != _loadGeneration) return;
-    await _loadChapter(id, requestGeneration: generation);
-    await rememberPosition();
+    _activeNoteId = null;
+    leftSection = LeftSidebarSection.chapters;
+    if (id != _activeChapterId) {
+      await _loadChapter(id, requestGeneration: generation);
+      await rememberPosition();
+    }
+    notifyListeners();
+  }
+
+  void setLeftSection(LeftSidebarSection section) {
+    if (leftSection == section) return;
+    leftSection = section;
+    notifyListeners();
+  }
+
+  void setNoteViewMode(NoteViewMode mode) {
+    noteViewMode = mode;
+    _preferredNoteViewMode = mode;
+    notifyListeners();
+  }
+
+  Future<void> selectNote(String id, {NoteViewMode? mode}) async {
+    final target = notes?.find(id);
+    if (target == null || target.isDeleted) return;
+    if (_activeNoteId == id) {
+      if (mode != null && noteViewMode != mode) {
+        setNoteViewMode(mode);
+      }
+      return;
+    }
+    if (!await flushAll()) return;
+    _activeNoteId = id;
+    leftSection = LeftSidebarSection.codex;
+    if (mode != null) {
+      noteViewMode = mode;
+      _preferredNoteViewMode = mode;
+    } else {
+      noteViewMode = target.body.trim().isEmpty && target.summary.trim().isEmpty
+          ? NoteViewMode.edit
+          : _preferredNoteViewMode;
+    }
+    notifyListeners();
+  }
+
+  Future<NoteRecord?> createAndOpenNote(
+    NoteKind kind, {
+    String? parentId,
+    String? title,
+  }) async {
+    if (notes == null) return null;
+    if (!await flushAll()) return null;
+    final created = await notes!.create(kind, parentId: parentId, title: title);
+    if (created == null) return null;
+    _activeNoteId = created.id;
+    leftSection = LeftSidebarSection.codex;
+    noteViewMode = NoteViewMode.edit;
+    notifyListeners();
+    return created;
+  }
+
+  Future<void> closeActiveNote() async {
+    if (_activeNoteId == null) return;
+    if (!await flushAll()) return;
+    _activeNoteId = null;
     notifyListeners();
   }
 
@@ -921,6 +1006,7 @@ class WorkbenchController extends ChangeNotifier {
     if (!focusMode) {
       _beforeFocusLeft = leftVisible;
       _beforeFocusPanel = panel;
+      _beforeFocusAllKinds = rightNotesAllKinds;
       _beforeFocusAi = aiPanelVisible;
       aiPanelVisible = false;
       leftVisible = false;
@@ -928,15 +1014,17 @@ class WorkbenchController extends ChangeNotifier {
     } else {
       leftVisible = _beforeFocusLeft;
       panel = _beforeFocusPanel;
+      rightNotesAllKinds = _beforeFocusAllKinds;
       aiPanelVisible = _beforeFocusAi;
     }
     focusMode = !focusMode;
     notifyListeners();
   }
 
-  void setPanel(NoteKind? value) {
+  void setPanel(NoteKind? value, {bool allKinds = false}) {
     aiPanelVisible = false;
     panel = value;
+    rightNotesAllKinds = value != null && allKinds;
     notifyListeners();
   }
 
@@ -992,7 +1080,8 @@ class WorkbenchController extends ChangeNotifier {
       notes?.dispose();
       notes = null;
       work = null;
-      _activeChapterId = _selectedVolumeId = null;
+      _activeChapterId = _activeNoteId = _selectedVolumeId = null;
+      leftSection = LeftSidebarSection.chapters;
       recoveredDraft = null;
       hasConflicts = false;
       focusMode = false;
@@ -1159,6 +1248,8 @@ class WorkbenchController extends ChangeNotifier {
       text: text,
       volumeId: volumeId ?? activeVolumeId,
     );
+    _activeNoteId = null;
+    leftSection = LeftSidebarSection.chapters;
     await _loadChapter(chapter.id);
     notifyListeners();
   }
@@ -1169,6 +1260,10 @@ class WorkbenchController extends ChangeNotifier {
     if (id == _activeChapterId) {
       _activeChapterId = null;
       if (liveChapters.isNotEmpty) await _loadChapter(liveChapters.first.id);
+    }
+    if (_activeNoteId != null &&
+        (id == _activeNoteId || notes?.find(_activeNoteId!)?.isDeleted == true)) {
+      _activeNoteId = null;
     }
     notifyListeners();
   }

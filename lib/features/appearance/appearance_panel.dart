@@ -138,12 +138,12 @@ Future<void> showAppearance(
                   spacing: 14,
                   children: [
                     for (final color in [
-                      0xff8b6245,
-                      0xff777461,
-                      0xff647e85,
-                      0xff9b6b70,
-                      0xff82708d,
-                      0xffad8656,
+                      0xff1d1d1f,
+                      0xff4a5568,
+                      0xff2e7d5b,
+                      0xffb45309,
+                      0xff9b4d5a,
+                      0xff6d4cc2,
                     ])
                       Tooltip(
                         message: '选择强调色',

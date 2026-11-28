@@ -2,6 +2,37 @@ import Cocoa
 import CoreText
 import FlutterMacOS
 
+final class ThemedLayoutManager: NSLayoutManager {
+  var inactiveSelectionColor: NSColor?
+
+  override func fillBackgroundRectArray(
+    _ rectArray: UnsafePointer<NSRect>,
+    count rectCount: Int,
+    forCharacterRange charRange: NSRange,
+    color: NSColor
+  ) {
+    if let inactive = inactiveSelectionColor,
+       (color == .unemphasizedSelectedTextBackgroundColor ||
+        color == .secondarySelectedControlColor ||
+        color == .unemphasizedSelectedContentBackgroundColor) {
+      inactive.setFill()
+      super.fillBackgroundRectArray(
+        rectArray,
+        count: rectCount,
+        forCharacterRange: charRange,
+        color: inactive
+      )
+      return
+    }
+    super.fillBackgroundRectArray(
+      rectArray,
+      count: rectCount,
+      forCharacterRange: charRange,
+      color: color
+    )
+  }
+}
+
 final class NovelPlainTextView: NSTextView {
   var onAction: ((String) -> Void)?
   var onKeystroke: (() -> Void)?
@@ -79,7 +110,8 @@ final class NovelEditorFactory: NSObject, FlutterPlatformViewFactory {
 }
 
 final class NativeNovelEditor: NSScrollView, NSTextViewDelegate {
-  let editor = NovelPlainTextView()
+  let editor: NovelPlainTextView
+  private let themedLayoutManager = ThemedLayoutManager()
   private var channel: FlutterMethodChannel?
   private var loading = false
   private var configuration: [String: Any] = [:]
@@ -96,6 +128,11 @@ final class NativeNovelEditor: NSScrollView, NSTextViewDelegate {
   private var soundIndex = 0
 
   init(viewId: Int64, messenger: FlutterBinaryMessenger, arguments: [String: Any]) {
+    let textStorage = NSTextStorage()
+    let textContainer = NSTextContainer(containerSize: NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+    textStorage.addLayoutManager(themedLayoutManager)
+    themedLayoutManager.addTextContainer(textContainer)
+    editor = NovelPlainTextView(frame: .zero, textContainer: textContainer)
     super.init(frame: .zero)
     borderType = .noBorder
     hasVerticalScroller = false
@@ -277,6 +314,7 @@ final class NativeNovelEditor: NSScrollView, NSTextViewDelegate {
     paragraph.maximumLineHeight = height
     let foreground = color(values["textColor"], fallback: .textColor)
     let background = color(values["backgroundColor"], fallback: .textBackgroundColor)
+    let selectionBg = color(values["selectionColor"], fallback: .selectedTextBackgroundColor)
     let selection = editor.selectedRange()
     let attributes: [NSAttributedString.Key: Any] = [
       .font: font, .foregroundColor: foreground, .paragraphStyle: paragraph
@@ -292,6 +330,11 @@ final class NativeNovelEditor: NSScrollView, NSTextViewDelegate {
     editor.backgroundColor = background
     editor.drawsBackground = background.alphaComponent > 0
     editor.insertionPointColor = foreground
+    editor.selectedTextAttributes = [
+      .backgroundColor: selectionBg,
+      .foregroundColor: foreground
+    ]
+    themedLayoutManager.inactiveSelectionColor = selectionBg.withAlphaComponent(0.68)
     editor.setSelectedRange(selection)
     editor.undoManager?.enableUndoRegistration()
     loading = false

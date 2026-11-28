@@ -80,22 +80,29 @@ class InkPalette extends ThemeExtension<InkPalette> {
 
 ThemeData inkTheme(AppearanceSettings appearance) {
   final colors = InkPalette.from(appearance);
+  final uiFont = inkUiFontFamily;
+  final uiFallback = inkUiFontFallback;
+  final shadowColor = Colors.black.withValues(
+    alpha: appearance.isNight ? .42 : .12,
+  );
   final buttonStyle = ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(Size(64, 40)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+    minimumSize: const WidgetStatePropertyAll(Size(56, 34)),
+    padding: const WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: 14, vertical: 0),
+    ),
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
     ),
-    textStyle: const WidgetStatePropertyAll(
+    textStyle: WidgetStatePropertyAll(
       TextStyle(
-        fontFamily: inkFontFamily,
-        fontFamilyFallback: inkFontFallback,
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w400,
         height: 1.2,
       ),
     ),
-    iconSize: const WidgetStatePropertyAll(18),
+    iconSize: const WidgetStatePropertyAll(16),
     visualDensity: VisualDensity.standard,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
   );
@@ -104,8 +111,8 @@ ThemeData inkTheme(AppearanceSettings appearance) {
     brightness: appearance.isNight ? Brightness.dark : Brightness.light,
     scaffoldBackgroundColor: colors.background,
     canvasColor: colors.paper,
-    fontFamily: inkFontFamily,
-    fontFamilyFallback: inkFontFallback,
+    fontFamily: uiFont,
+    fontFamilyFallback: uiFallback,
     colorScheme: ColorScheme.fromSeed(
       seedColor: colors.accent,
       brightness: appearance.isNight ? Brightness.dark : Brightness.light,
@@ -123,7 +130,7 @@ ThemeData inkTheme(AppearanceSettings appearance) {
       outline: colors.line,
       outlineVariant: colors.line,
     ),
-    dividerColor: colors.line,
+    dividerColor: colors.line.withValues(alpha: .78),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: colors.accent,
       selectionColor: colors.selection,
@@ -143,9 +150,30 @@ ThemeData inkTheme(AppearanceSettings appearance) {
     popupMenuTheme: PopupMenuThemeData(
       color: colors.paper,
       surfaceTintColor: Colors.transparent,
+      elevation: 6,
+      shadowColor: shadowColor,
+      menuPadding: const EdgeInsets.symmetric(vertical: 5),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colors.line),
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: colors.line.withValues(alpha: .85)),
+      ),
+      textStyle: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        color: colors.ink,
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          fontFamily: uiFont,
+          fontFamilyFallback: uiFallback,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          color: states.contains(WidgetState.disabled)
+              ? colors.muted.withValues(alpha: .55)
+              : colors.ink,
+        ),
       ),
       position: PopupMenuPosition.under,
     ),
@@ -156,35 +184,103 @@ ThemeData inkTheme(AppearanceSettings appearance) {
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(colors.paper),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(6),
+        shadowColor: WidgetStatePropertyAll(shadowColor),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+            side: BorderSide(color: colors.line.withValues(alpha: .85)),
+          ),
+        ),
       ),
     ),
     extensions: [colors],
     textTheme: TextTheme(
-      bodyMedium: TextStyle(fontSize: 15, color: colors.ink),
-      bodySmall: TextStyle(fontSize: 13, color: colors.muted),
+      titleLarge: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 17,
+        fontWeight: FontWeight.w500,
+        color: colors.ink,
+        letterSpacing: -0.15,
+      ),
+      titleMedium: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
+        color: colors.ink,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: colors.ink,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w400,
+        color: colors.muted,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w400,
+        color: colors.ink,
+      ),
+      headlineSmall: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 19,
+        fontWeight: FontWeight.w500,
+        color: colors.ink,
+      ),
     ),
-    tooltipTheme: const TooltipThemeData(
-      waitDuration: Duration(milliseconds: 450),
+    tooltipTheme: TooltipThemeData(
+      waitDuration: const Duration(milliseconds: 450),
+      decoration: BoxDecoration(
+        color: colors.ink.withValues(alpha: .92),
+        borderRadius: BorderRadius.circular(7),
+      ),
+      textStyle: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 12,
+        color: colors.paper,
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
-      hintStyle: TextStyle(color: colors.muted),
-      labelStyle: TextStyle(color: colors.muted),
-      floatingLabelStyle: TextStyle(color: colors.accent),
+      hintStyle: TextStyle(color: colors.muted, fontSize: 13),
+      labelStyle: TextStyle(color: colors.muted, fontSize: 13),
+      floatingLabelStyle: TextStyle(color: colors.accent, fontSize: 13),
       isDense: true,
-      border: OutlineInputBorder(borderSide: BorderSide(color: colors.line)),
+      filled: true,
+      fillColor: colors.background.withValues(alpha: .55),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: colors.line.withValues(alpha: .85)),
+      ),
       enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: colors.line),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: colors.line.withValues(alpha: .85)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: colors.accent),
+        borderRadius: BorderRadius.circular(8),
+        borderSide: BorderSide(color: colors.accent, width: 1.4),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: colors.muted,
-        iconSize: 20,
-        minimumSize: const Size(36, 36),
+        iconSize: 17,
+        minimumSize: const Size(32, 32),
+        padding: const EdgeInsets.all(6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -197,7 +293,9 @@ ThemeData inkTheme(AppearanceSettings appearance) {
               ? colors.muted.withValues(alpha: .5)
               : colors.ink,
         ),
-        side: WidgetStatePropertyAll(BorderSide(color: colors.line)),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: colors.line.withValues(alpha: .9)),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -212,11 +310,29 @@ ThemeData inkTheme(AppearanceSettings appearance) {
     dialogTheme: DialogThemeData(
       backgroundColor: colors.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      elevation: 12,
+      shadowColor: shadowColor,
+      titleTextStyle: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 16.5,
+        fontWeight: FontWeight.w500,
+        color: colors.ink,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: colors.line.withValues(alpha: .8)),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: colors.ink,
-      contentTextStyle: TextStyle(color: colors.paper),
+      contentTextStyle: TextStyle(
+        fontFamily: uiFont,
+        fontFamilyFallback: uiFallback,
+        fontSize: 13,
+        color: colors.paper,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     ),
   );
 }

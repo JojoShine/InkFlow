@@ -80,7 +80,7 @@ class _StudyGrain extends CustomPainter {
       path,
       Paint()
         ..color = (isNight ? Colors.white : Colors.black).withValues(
-          alpha: isNight ? .025 : .035,
+          alpha: isNight ? .02 : .016,
         )
         ..style = PaintingStyle.stroke
         ..strokeWidth = .6

@@ -338,7 +338,7 @@ void main() {
   });
 
   testWidgets(
-    'card menu opens left when the window has no space on the right',
+    'card menu right-aligns to its trigger and stays inside window edges',
     (tester) async {
       await showLibrary(tester);
       tester.view.physicalSize = const Size(1040, 1000);
@@ -355,14 +355,14 @@ void main() {
             )
             .first,
       );
-      expect(menu.right, closeTo(button.left - 6, .1));
-      expect(menu.top, closeTo(button.top, .1));
+      expect(menu.right, closeTo(button.right, .1));
+      expect(menu.top, greaterThanOrEqualTo(button.bottom));
       expect(menu.left, greaterThanOrEqualTo(8));
       expect(tester.takeException(), isNull);
     },
   );
 
-  testWidgets('card menu opens to the right of its title entry', (
+  testWidgets('card menu aligns under its trigger on elevated paper surface', (
     tester,
   ) async {
     await showLibrary(tester);
@@ -391,16 +391,15 @@ void main() {
         .ancestor(of: edit, matching: find.byType(Material))
         .first;
     final menu = tester.getRect(surface);
-    expect(menu.bottom, greaterThan(tester.getRect(card).bottom));
-    expect(menu.top, closeTo(button.top, .1));
-    expect(menu.width, lessThan(cover.width * .75));
+    expect(menu.top, greaterThanOrEqualTo(button.bottom));
+    expect(menu.right, closeTo(button.right, .1));
+    expect(menu.right, lessThanOrEqualTo(tester.getRect(card).right));
     expect(
       tester.getRect(edit).bottom,
       lessThanOrEqualTo(tester.getRect(remove).top),
     );
-    expect(menu.left, closeTo(button.right + 6, .1));
     final palette = InkPalette.from(controller.appearance);
-    expect(tester.widget<Material>(surface).color, palette.background);
+    expect(tester.widget<Material>(surface).color, palette.paper);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
     expect(edit, findsNothing);

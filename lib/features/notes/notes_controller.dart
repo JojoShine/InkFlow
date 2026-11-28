@@ -23,6 +23,9 @@ class NotesController extends ChangeNotifier {
   bool _disposed = false;
   bool get isDirty => _drafts.isNotEmpty;
   Iterable<NoteRecord> get all => {...work.notes, ..._drafts}.values;
+  List<NoteRecord> get liveAll => [
+    for (final kind in noteKindDisplayOrder) ...ofKind(kind),
+  ];
   NoteRecord? find(String id) => _drafts[id] ?? work.notes[id];
   List<NoteRecord> ofKind(NoteKind kind) =>
       all.where((n) => n.kind == kind && !n.isDeleted).toList()
@@ -43,17 +46,19 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<NoteRecord?> create(NoteKind kind, {String? parentId}) async {
+  Future<NoteRecord?> create(
+    NoteKind kind, {
+    String? parentId,
+    String? title,
+  }) async {
     final count = ofKind(kind).length;
-    final title = switch (kind) {
-      NoteKind.outline => '新大纲',
-      NoteKind.character => '新角色',
-      NoteKind.inspiration => '新灵感',
-    };
+    final resolvedTitle = (title != null && title.trim().isNotEmpty)
+        ? title.trim()
+        : kind.defaultTitle;
     final note = NoteRecord(
       id: newId(),
       kind: kind,
-      title: title,
+      title: resolvedTitle,
       parentId: parentId,
       order: count,
     );

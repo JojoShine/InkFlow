@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:inkflow/app/inkflow_app.dart';
+import 'package:inkflow/core/typography.dart';
 import 'package:inkflow/features/appearance/appearance_settings.dart';
 import 'package:inkflow/features/appearance/theme_presets.dart';
 import 'package:inkflow/features/editor/editor_session.dart';
@@ -10,26 +11,26 @@ import 'package:inkflow/features/workbench/workbench_controller.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('interface and initial manuscript use one font family', () {
+  test('interface uses system UI font while manuscript keeps serif font', () {
     final theme = inkTheme(const AppearanceSettings());
-    final family = theme.textTheme.bodyMedium!.fontFamily;
-    expect(family, 'Songti SC');
+    final uiFamily = theme.textTheme.bodyMedium!.fontFamily;
+    expect(uiFamily, inkUiFontFamily);
     for (final style in [
       theme.textTheme.bodySmall,
       theme.textTheme.titleLarge,
       theme.textTheme.labelLarge,
       theme.textTheme.headlineSmall,
     ]) {
-      expect(style?.fontFamily, family);
+      expect(style?.fontFamily, uiFamily);
     }
     for (final style in [
       theme.textButtonTheme.style,
       theme.filledButtonTheme.style,
       theme.outlinedButtonTheme.style,
     ]) {
-      expect(style!.textStyle!.resolve({})!.fontFamily, family);
+      expect(style!.textStyle!.resolve({})!.fontFamily, uiFamily);
     }
-    expect(const EditorLayoutSettings().fontFamily, family);
+    expect(const EditorLayoutSettings().fontFamily, inkFontFamily);
   });
   test(
     'every background theme has a bundled offline image and readable defaults',

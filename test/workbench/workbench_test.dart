@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:inkflow/app/ink_brand_mark.dart';
 import 'package:inkflow/app/inkflow_app.dart';
 import 'package:inkflow/features/appearance/appearance_settings.dart';
 import 'package:inkflow/features/notes/note_models.dart';
@@ -100,7 +101,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(InkFlowApp(controller: c));
-    expect(find.byIcon(Icons.eco_outlined), findsOneWidget);
+    expect(find.byType(InkBrandMark), findsOneWidget);
     expect(find.text('InkFlow'), findsNothing);
     expect(find.text('大纲'), findsOneWidget);
     expect(tester.takeException(), isNull);

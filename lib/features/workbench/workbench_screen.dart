@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
+import '../../app/ink_brand_mark.dart';
 import '../../app/ui_actions.dart';
 import '../../app/desktop_actions.dart';
 import '../appearance/appearance_panel.dart';
@@ -14,6 +15,8 @@ import '../editor/formatting_dialog.dart';
 import '../sharing/share_dialog.dart';
 import '../typing_sound/typing_sound_settings.dart';
 import '../library/library_screen.dart';
+import '../../core/typography.dart';
+import '../notes/note_document_view.dart';
 import '../notes/note_models.dart';
 import '../notes/notes_panel.dart';
 import '../recovery/recovery_panel.dart';
@@ -226,7 +229,15 @@ class WorkbenchScreen extends StatelessWidget {
                                     texture: Platform.isWindows
                                         ? StudyTexture.none
                                         : null,
-                                    child: c.activeChapter == null
+                                    child: c.activeNote != null
+                                        ? NoteDocumentView(
+                                            key: ValueKey(
+                                              'note-doc-${c.activeNote!.id}',
+                                            ),
+                                            controller: c,
+                                            note: c.activeNote!,
+                                          )
+                                        : c.activeChapter == null
                                         ? _EmptyChapter(controller: c)
                                         : Column(
                                             crossAxisAlignment:
@@ -236,9 +247,9 @@ class WorkbenchScreen extends StatelessWidget {
                                                 padding:
                                                     const EdgeInsets.fromLTRB(
                                                       48,
+                                                      42,
                                                       48,
-                                                      48,
-                                                      28,
+                                                      24,
                                                     ),
                                                 child: Align(
                                                   alignment:
@@ -255,7 +266,13 @@ class WorkbenchScreen extends StatelessWidget {
                                                       child: Text(
                                                         c.activeChapter!.title,
                                                         style: TextStyle(
-                                                          fontSize: 30,
+                                                          fontFamily: c
+                                                              .preferences
+                                                              .layout
+                                                              .fontFamily,
+                                                          fontFamilyFallback:
+                                                              inkFontFallback,
+                                                          fontSize: 28,
                                                           fontWeight:
                                                               FontWeight.w600,
                                                           color: colors.ink,
@@ -291,6 +308,8 @@ class WorkbenchScreen extends StatelessWidget {
                                                   typingSound:
                                                       c.preferences.typingSound,
                                                   textColor: colors.ink,
+                                                  selectionColor:
+                                                      colors.selection,
                                                   backgroundColor:
                                                       Platform.isWindows
                                                       ? colors.paper
@@ -358,11 +377,31 @@ class _Toolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final colors = InkPalette.of(context);
+    ButtonStyle toggleStyle(bool active) => IconButton.styleFrom(
+      foregroundColor: active ? colors.accent : colors.muted,
+      backgroundColor: active
+          ? colors.selection.withValues(alpha: .72)
+          : Colors.transparent,
+      minimumSize: const Size(30, 28),
+      fixedSize: const Size(30, 28),
+      padding: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+    );
+    final actionTextStyle = TextButton.styleFrom(
+      foregroundColor: colors.ink,
+      iconColor: colors.muted,
+      minimumSize: const Size(0, 28),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400),
+    );
     return Container(
-      height: 52,
+      height: 46,
       decoration: BoxDecoration(
         color: colors.background.withValues(alpha: 0.96),
-        border: Border(bottom: BorderSide(color: colors.line)),
+        border: Border(
+          bottom: BorderSide(color: colors.line.withValues(alpha: .78)),
+        ),
       ),
       child: Row(
         children: [
@@ -370,20 +409,18 @@ class _Toolbar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(width: Platform.isMacOS ? 82 : 20),
-                Tooltip(
-                  message: 'InkFlow',
-                  child: Icon(
-                    Icons.eco_outlined,
-                    color: colors.accent,
-                    size: 26,
+                SizedBox(width: Platform.isMacOS ? 78 : 16),
+                const InkBrandMark(),
+                if (!c.libraryVisible && c.work != null) ...[
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    height: 16,
+                    child: VerticalDivider(
+                      color: colors.line.withValues(alpha: .75),
+                      width: 1,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 24),
-                SizedBox(
-                  height: 22,
-                  child: VerticalDivider(color: colors.line, width: 1),
-                ),
+                ],
               ],
             ),
           ),
@@ -391,60 +428,88 @@ class _Toolbar extends StatelessWidget {
             const SizedBox(width: 8),
             IconButton(
               tooltip: '返回书架',
+              style: toggleStyle(false),
               onPressed: c.showLibrary,
-              icon: const Icon(InkIcons.back, size: 18),
+              icon: const Icon(InkIcons.back, size: 15),
             ),
             const SizedBox(width: 8),
           ] else
-            const SizedBox(width: 20),
+            const SizedBox(width: 12),
           Expanded(
             child: DragToMoveArea(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  c.libraryVisible ? '书架' : c.work?.manifest.title ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18),
-                ),
+                child: c.libraryVisible
+                    ? const SizedBox.shrink()
+                    : Text(
+                        c.work?.manifest.title ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: inkFontFamily,
+                          fontFamilyFallback: inkFontFallback,
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w500,
+                          color: colors.ink,
+                        ),
+                      ),
               ),
             ),
           ),
           if (!c.libraryVisible && c.work != null) ...[
             IconButton(
               tooltip: c.leftVisible ? '收起章节' : '展开章节',
+              style: toggleStyle(c.leftVisible),
               onPressed: c.toggleLeft,
-              icon: const Icon(InkIcons.sidebar, size: 20),
+              icon: const Icon(InkIcons.sidebar, size: 16),
             ),
+            const SizedBox(width: 4),
             IconButton(
               tooltip: !c.rightPanelVisible ? '展开创作资料' : '收起创作资料',
+              style: toggleStyle(c.rightPanelVisible),
               onPressed: () {
                 if (MediaQuery.sizeOf(context).width < 1100 && c.leftVisible) {
                   c.toggleLeft();
                 }
-                c.setPanel(!c.rightPanelVisible ? NoteKind.outline : null);
+                c.setPanel(
+                  !c.rightPanelVisible ? NoteKind.outline : null,
+                  allKinds: true,
+                );
               },
-              icon: const Icon(InkIcons.sidebarRight, size: 20),
+              icon: const Icon(InkIcons.sidebarRight, size: 16),
             ),
+            const SizedBox(width: 6),
             TextButton.icon(
+              style: actionTextStyle.copyWith(
+                backgroundColor: WidgetStatePropertyAll(
+                  c.focusMode
+                      ? colors.selection.withValues(alpha: .72)
+                      : Colors.transparent,
+                ),
+                foregroundColor: WidgetStatePropertyAll(
+                  c.focusMode ? colors.accent : colors.ink,
+                ),
+              ),
               onPressed: c.toggleFocus,
               icon: Icon(
                 c.focusMode ? InkIcons.exitFocus : InkIcons.focus,
-                size: 20,
+                size: 15,
               ),
               label: Text(c.focusMode ? '退出专注' : '专注'),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
           ],
           TextButton.icon(
+            style: actionTextStyle,
             onPressed: () => showAppearance(context, c),
-            icon: const Icon(InkIcons.appearance, size: 20),
+            icon: const Icon(InkIcons.appearance, size: 15),
             label: const Text('外观'),
           ),
+          const SizedBox(width: 2),
           if (!c.libraryVisible && c.work != null)
             WorkActionsMenu(controller: c),
           if (c.libraryVisible) LibraryActionsMenu(controller: c),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           if (Platform.isWindows) ...[
             _WindowButton(
               tooltip: '最小化',
@@ -492,16 +557,19 @@ class _StatusBar extends StatelessWidget {
         : '已保存到本机';
     final toolStyle = TextButton.styleFrom(
       foregroundColor: colors.muted,
-      minimumSize: const Size(0, 28),
+      minimumSize: const Size(0, 26),
       padding: const EdgeInsets.symmetric(horizontal: 8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       textStyle: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
     );
     return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
         color: colors.paper,
-        border: Border(top: BorderSide(color: colors.line)),
+        border: Border(
+          top: BorderSide(color: colors.line.withValues(alpha: .72)),
+        ),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -516,35 +584,39 @@ class _StatusBar extends StatelessWidget {
                     : '已加载章节 ${formatNumber(c.totalWords)} 字 · 全书未统计',
                 child: Text(
                   '${formatNumber(c.chapterWords)} 字',
-                  style: TextStyle(color: colors.muted, fontSize: 12),
+                  style: TextStyle(
+                    color: colors.muted,
+                    fontSize: 12,
+                    fontFeatures: inkTabularFigures,
+                  ),
                 ),
               ),
               const Spacer(),
               TextButton.icon(
                 style: toolStyle,
                 onPressed: () => showWritingStatistics(context, c),
-                icon: const Icon(InkIcons.statistics, size: 16),
+                icon: const Icon(InkIcons.statistics, size: 14),
                 label: const Text('码字统计'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               TextButton.icon(
                 style: toolStyle,
                 onPressed: c.busy || c.activeChapterId == null
                     ? null
                     : () => showFormatting(context, c),
-                icon: const Icon(InkIcons.format, size: 16),
+                icon: const Icon(InkIcons.format, size: 14),
                 label: const Text('排版'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               TextButton.icon(
                 style: toolStyle,
                 onPressed: c.busy || c.activeChapterId == null
                     ? null
                     : () => showShareCard(context, c),
-                icon: const Icon(InkIcons.share, size: 16),
+                icon: const Icon(InkIcons.share, size: 14),
                 label: const Text('分享'),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               TextButton.icon(
                 style: toolStyle,
                 onPressed: () => showTypingSound(context, c),
@@ -552,17 +624,17 @@ class _StatusBar extends StatelessWidget {
                   c.preferences.typingSound.preset == TypingSoundPreset.off
                       ? InkIcons.volumeOff
                       : InkIcons.volumeOn,
-                  size: 16,
+                  size: 14,
                 ),
                 label: const Text('键音'),
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: 18),
               Icon(
                 c.session.lastOutcome.isSaved ? InkIcons.check : InkIcons.info,
-                size: 14,
+                size: 13,
                 color: colors.muted,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 6),
               Text(
                 savedLabel,
                 style: TextStyle(color: colors.muted, fontSize: 12),

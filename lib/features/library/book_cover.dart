@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/platform/desktop_services.dart';
+import '../../core/typography.dart';
 import '../appearance/theme_presets.dart';
 import '../preferences/device_preferences.dart';
 
@@ -72,6 +73,8 @@ class _BookCoverState extends State<BookCover> {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
+                fontFamily: inkFontFamily,
+                fontFamilyFallback: inkFontFallback,
                 color: colors.ink,
                 fontSize: (widget.width * .13).clamp(8, 12),
                 letterSpacing: 0,

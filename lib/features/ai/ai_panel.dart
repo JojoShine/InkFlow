@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import '../../app/ink_controls.dart';
 import '../../app/ink_icons.dart';
 import '../../app/ui_actions.dart';
 import '../appearance/theme_presets.dart';
+import '../notes/ink_markdown_view.dart';
 import '../workbench/workbench_controller.dart';
 import '../workbench/workbench_panel.dart';
 import 'ai_controller.dart';
@@ -96,17 +97,14 @@ class _AiPanelState extends State<AiPanel> {
   Widget build(BuildContext context) {
     final colors = InkPalette.of(context), attachment = ai.attachment;
     final contextSource = attachment?.source ?? AiContextSource.conversation;
-    final replyStyle = Theme.of(context).textTheme.bodyMedium!.copyWith(
-      fontSize: 14,
-      height: 1.9,
-      color: colors.ink,
-    );
     final stale = attachment?.isStale(widget.workbench) ?? false;
     return Container(
       width: widget.width,
       decoration: BoxDecoration(
-        color: colors.paper,
-        border: Border(left: BorderSide(color: colors.line)),
+        color: colors.paper.withValues(alpha: .96),
+        border: Border(
+          left: BorderSide(color: colors.line.withValues(alpha: .78)),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -227,84 +225,10 @@ class _AiPanelState extends State<AiPanel> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            MarkdownBody(
+                            InkMarkdownView(
                               data: turn.answer.isEmpty ? '…' : turn.answer,
-                              selectable: true,
-                              fitContent: false,
-                              imageBuilder: (uri, title, alt) => SelectableText(
-                                '图片：${alt ?? title ?? uri.toString()}',
-                                style: replyStyle,
-                              ),
-                              styleSheet:
-                                  MarkdownStyleSheet.fromTheme(
-                                    Theme.of(context),
-                                  ).copyWith(
-                                    p: replyStyle,
-                                    h1: replyStyle.copyWith(
-                                      fontSize: 22,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    h2: replyStyle.copyWith(
-                                      fontSize: 20,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    h3: replyStyle.copyWith(
-                                      fontSize: 18,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    h4: replyStyle.copyWith(
-                                      fontSize: 16,
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    h5: replyStyle.copyWith(
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    h6: replyStyle.copyWith(
-                                      height: 1.5,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    listBullet: replyStyle,
-                                    tableHead: replyStyle.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                    tableBody: replyStyle,
-                                    tableBorder: TableBorder.all(
-                                      color: colors.line,
-                                    ),
-                                    tableCellsPadding: const EdgeInsets.all(8),
-                                    blockquote: replyStyle.copyWith(
-                                      color: colors.muted,
-                                    ),
-                                    blockquoteDecoration: BoxDecoration(
-                                      border: Border(
-                                        left: BorderSide(
-                                          color: colors.line,
-                                          width: 3,
-                                        ),
-                                      ),
-                                    ),
-                                    code: replyStyle.copyWith(
-                                      fontFamily: 'monospace',
-                                      height: 1.5,
-                                    ),
-                                    codeblockDecoration: BoxDecoration(
-                                      color: colors.selection.withValues(
-                                        alpha: .4,
-                                      ),
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                    horizontalRuleDecoration: BoxDecoration(
-                                      border: Border(
-                                        top: BorderSide(color: colors.line),
-                                      ),
-                                    ),
-                                    blockSpacing: 12,
-                                  ),
+                              baseFontSize: 13.5,
+                              lineHeight: 1.75,
                             ),
                             if (turn.answer.isNotEmpty)
                               Padding(
@@ -383,55 +307,30 @@ class _AiPanelState extends State<AiPanel> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-            child: Row(
-              children: [
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            child: InkSegmentedControl<AiPurpose>(
+              height: 28,
+              fontSize: 11.5,
+              animationsEnabled:
+                  widget.workbench.appearance.animationsEnabled,
+              selected: ai.purpose,
+              onChanged: (purpose) => setState(() => ai.purpose = purpose),
+              segments: [
                 for (final purpose in AiPurpose.values)
-                  Expanded(
-                    child: Semantics(
-                      key: ValueKey('ai-purpose-${purpose.name}'),
-                      selected: ai.purpose == purpose,
-                      button: true,
-                      child: InkWell(
-                        onTap: () => setState(() => ai.purpose = purpose),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                width: 2,
-                                color: ai.purpose == purpose
-                                    ? colors.accent
-                                    : Colors.transparent,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            purpose.label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: ai.purpose == purpose
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: ai.purpose == purpose
-                                  ? colors.accent
-                                  : colors.muted,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  InkSegment(
+                    key: ValueKey('ai-purpose-${purpose.name}'),
+                    value: purpose,
+                    label: purpose.label,
                   ),
               ],
             ),
           ),
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 14),
+            margin: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: colors.paper,
-              border: Border.all(color: colors.line),
-              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: colors.line.withValues(alpha: .85)),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

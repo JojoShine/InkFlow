@@ -36,11 +36,30 @@ abstract final class InkIcons {
   static const minus = CupertinoIcons.minus;
   static const format = CupertinoIcons.text_alignleft;
   static const share = CupertinoIcons.square_arrow_up;
-  static const save = CupertinoIcons.floppy_disk;
+  static const save = CupertinoIcons.arrow_down_doc;
+  static const update = CupertinoIcons.arrow_down_circle;
   static const search = CupertinoIcons.search;
   static const sync = CupertinoIcons.arrow_2_circlepath;
   static const sidebar = CupertinoIcons.sidebar_left;
   static const sidebarRight = CupertinoIcons.sidebar_right;
   static const volumeOff = CupertinoIcons.speaker_slash;
   static const volumeOn = CupertinoIcons.speaker_2;
+
+  // Codex / worldbuilding & Markdown controls.
+  static const world = CupertinoIcons.globe;
+  static const outline = CupertinoIcons.list_bullet_indent;
+  static const codex = CupertinoIcons.layers;
+  static const preview = CupertinoIcons.eye;
+  static const split = CupertinoIcons.square_split_2x1;
+  static const expand = CupertinoIcons.arrow_up_left_arrow_down_right;
+  static const bold = CupertinoIcons.bold;
+  static const italic = CupertinoIcons.italic;
+  static const quote = CupertinoIcons.text_quote;
+  static const code = CupertinoIcons.chevron_left_slash_chevron_right;
+  static const listBullet = CupertinoIcons.list_bullet;
+  static const listNumber = CupertinoIcons.list_number;
+  static const checkbox = CupertinoIcons.checkmark_square;
+  static const table = CupertinoIcons.table;
+  static const heading = CupertinoIcons.textformat;
+  static const ai = CupertinoIcons.sparkles;
 }

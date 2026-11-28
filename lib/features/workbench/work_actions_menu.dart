@@ -19,28 +19,44 @@ class WorkActionsMenu extends StatelessWidget {
     final menuStyle = MenuStyle(
       backgroundColor: WidgetStatePropertyAll(colors.paper),
       surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-      elevation: const WidgetStatePropertyAll(4),
-      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 6)),
+      elevation: const WidgetStatePropertyAll(6),
+      shadowColor: WidgetStatePropertyAll(
+        Colors.black.withValues(
+          alpha: Theme.of(context).brightness == Brightness.dark ? .4 : .12,
+        ),
+      ),
+      padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 5)),
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: colors.line),
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: colors.line.withValues(alpha: .85)),
         ),
       ),
     );
     return MenuButtonTheme(
       data: MenuButtonThemeData(
         style: ButtonStyle(
-          minimumSize: const WidgetStatePropertyAll(Size(200, 36)),
+          minimumSize: const WidgetStatePropertyAll(Size(212, 38)),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           ),
-          iconSize: const WidgetStatePropertyAll(18),
-          textStyle: const WidgetStatePropertyAll(
+          iconSize: const WidgetStatePropertyAll(16),
+          iconColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.muted.withValues(alpha: .45)
+                : colors.muted,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.muted.withValues(alpha: .5)
+                : colors.ink,
+          ),
+          textStyle: WidgetStatePropertyAll(
             TextStyle(
-              fontFamily: inkFontFamily,
-              fontFamilyFallback: inkFontFallback,
-              fontSize: 14,
+              fontFamily: inkUiFontFamily,
+              fontFamilyFallback: inkUiFontFallback,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w400,
             ),
           ),
         ),
@@ -59,7 +75,12 @@ class WorkActionsMenu extends StatelessWidget {
             }),
             child: const Text('保存全部'),
           ),
-          const Divider(height: 12),
+          Divider(
+            height: 10,
+            indent: 12,
+            endIndent: 12,
+            color: colors.line.withValues(alpha: .65),
+          ),
           SubmenuButton(
             menuStyle: menuStyle,
             leadingIcon: const Icon(InkIcons.transfer),
@@ -94,7 +115,12 @@ class WorkActionsMenu extends StatelessWidget {
             ],
             child: const Text('备份与恢复'),
           ),
-          const Divider(height: 12),
+          Divider(
+            height: 10,
+            indent: 12,
+            endIndent: 12,
+            color: colors.line.withValues(alpha: .65),
+          ),
           MenuItemButton(
             leadingIcon: const Icon(InkIcons.history),
             onPressed: c.activeChapterId == null
@@ -109,6 +135,7 @@ class WorkActionsMenu extends StatelessWidget {
           ),
           if (c.updates case final updates?)
             MenuItemButton(
+              leadingIcon: const Icon(InkIcons.update),
               onPressed: () => showAppUpdates(context, updates),
               child: const Text('关于与更新'),
             ),
@@ -124,9 +151,22 @@ class WorkActionsMenu extends StatelessWidget {
           child: Tooltip(
             message: '作品操作',
             child: TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink,
+                iconColor: colors.muted,
+                minimumSize: const Size(0, 28),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),
               iconAlignment: IconAlignment.end,
-              icon: const Icon(InkIcons.more, size: 16),
+              icon: const Icon(InkIcons.more, size: 15),
               label: const Text('作品'),
             ),
           ),

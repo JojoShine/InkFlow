@@ -96,13 +96,8 @@ void main() {
           .ancestor(of: remove, matching: find.byType(Material))
           .first;
       final menu = tester.getRect(surface);
-      if (width == 1360) {
-        expect(menu.left, closeTo(button.right + 6, .1));
-        expect(menu.top, closeTo(button.top, .1));
-      } else {
-        expect(menu.right, closeTo(button.left - 6, .1));
-        expect(menu.top, greaterThan(action.bottom));
-      }
+      expect(menu.right, closeTo(button.right, .1));
+      expect(menu.top, greaterThanOrEqualTo(button.bottom));
       expect(menu.overlaps(action), isFalse);
       await tester.tapAt(const Offset(20, 200));
       await tester.pumpAndSettle();

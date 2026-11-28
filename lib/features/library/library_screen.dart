@@ -9,6 +9,7 @@ import '../transfer/transfer_dialogs.dart';
 import 'create_work_dialog.dart';
 import 'book_cover.dart';
 import '../works/work_repository.dart';
+import '../../app/ink_controls.dart';
 import '../../app/ink_icons.dart';
 import '../preferences/device_preferences.dart';
 
@@ -299,11 +300,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final title = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('书架', style: TextStyle(fontSize: 32, color: colors.ink)),
-          const SizedBox(height: 8),
+          Text(
+            '书架',
+            style: TextStyle(
+              fontFamily: inkFontFamily,
+              fontFamilyFallback: inkFontFallback,
+              fontSize: 30,
+              fontWeight: FontWeight.w600,
+              color: colors.ink,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 6),
           Text(
             '让故事，从这里继续。',
-            style: TextStyle(fontSize: 16, color: colors.muted),
+            style: TextStyle(fontSize: 14.5, color: colors.muted),
           ),
         ],
       );
@@ -340,25 +351,28 @@ class _LibraryScreenState extends State<LibraryScreen> {
   );
 
   Widget _setup(InkPalette colors) => Container(
-    padding: const EdgeInsets.all(20),
+    padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(
-      color: colors.background.withValues(alpha: .7),
-      border: Border.all(color: colors.line.withValues(alpha: .55)),
-      borderRadius: BorderRadius.circular(8),
+      color: colors.paper.withValues(alpha: .82),
+      border: Border.all(color: colors.line.withValues(alpha: .7)),
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('先设置作品书库', style: TextStyle(fontSize: 21)),
-        const SizedBox(height: 10),
+        const Text(
+          '先设置作品书库',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
         Text(
           '选择或新建一个保存作品的文件夹。以后每本作品都会在这里生成独立文件夹，只需设置一次。',
-          style: TextStyle(color: colors.muted, height: 1.8),
+          style: TextStyle(color: colors.muted, fontSize: 13.5, height: 1.7),
         ),
         const SizedBox(height: 16),
         Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: 10,
+          runSpacing: 10,
           children: [
             FilledButton.icon(
               onPressed: () => uiAction(context, () async {
@@ -378,85 +392,103 @@ class _LibraryScreenState extends State<LibraryScreen> {
   );
 
   Widget _currentWork(InkPalette colors, RecentWork entry) => LayoutBuilder(
-    builder: (context, constraints) => Material(
-      key: const ValueKey('current-work-card'),
-      color: colors.background.withValues(alpha: .7),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colors.line.withValues(alpha: .55)),
+    builder: (context, constraints) => GestureDetector(
+      onSecondaryTapDown: (details) => _showWorkMenuAt(
+        context: context,
+        controller: controller,
+        entry: entry,
+        anchor: details.globalPosition & const Size(1, 1),
+        alignRight: false,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: _currentBookHeight,
-        child: Row(
-          children: [
-            BookCover(
-              entry: entry,
-              services: controller.services,
-              width: _currentBookHeight / 1.5,
-              height: _currentBookHeight,
-              borderRadius: BorderRadius.zero,
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '当前作品',
-                    style: TextStyle(fontSize: 12, color: colors.muted),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    entry.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 21),
-                  ),
-                  if (controller.activeChapter != null) ...[
-                    const SizedBox(height: 6),
+      child: Material(
+        key: const ValueKey('current-work-card'),
+        color: colors.paper.withValues(alpha: .84),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: colors.line.withValues(alpha: .7)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SizedBox(
+          height: _currentBookHeight,
+          child: Row(
+            children: [
+              BookCover(
+                entry: entry,
+                services: controller.services,
+                width: _currentBookHeight / 1.5,
+                height: _currentBookHeight,
+                borderRadius: BorderRadius.zero,
+              ),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                     Text(
-                      '上次写到 · ${controller.activeChapter!.title}',
+                      '当前作品',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
+                        color: colors.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      entry.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13, color: colors.muted),
+                      style: const TextStyle(
+                        fontFamily: inkFontFamily,
+                        fontFamilyFallback: inkFontFallback,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
+                    if (controller.activeChapter != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        '上次写到 · ${controller.activeChapter!.title}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, color: colors.muted),
+                      ),
+                    ],
+                    if (entry.details.synopsis.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Text(
+                        entry.details.synopsis,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12.5, color: colors.muted),
+                      ),
+                    ],
                   ],
-                  if (entry.details.synopsis.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      entry.details.synopsis,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: colors.muted),
-                    ),
-                  ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            if (constraints.maxWidth >= 560)
-              OutlinedButton.icon(
-                onPressed: controller.hideLibrary,
-                iconAlignment: IconAlignment.end,
-                label: const Text('继续写作'),
-                icon: const Icon(InkIcons.chevronRight, size: 16),
-              )
-            else
-              IconButton(
-                onPressed: controller.hideLibrary,
-                tooltip: '继续写作',
-                icon: const Icon(InkIcons.edit, size: 18),
+              const SizedBox(width: 12),
+              if (constraints.maxWidth >= 560)
+                OutlinedButton.icon(
+                  onPressed: controller.hideLibrary,
+                  iconAlignment: IconAlignment.end,
+                  label: const Text('继续写作'),
+                  icon: const Icon(InkIcons.chevronRight, size: 14),
+                )
+              else
+                IconButton(
+                  onPressed: controller.hideLibrary,
+                  tooltip: '继续写作',
+                  icon: const Icon(InkIcons.edit, size: 16),
+                ),
+              const SizedBox(width: 12),
+              _WorkItemMenu(
+                controller: controller,
+                entry: entry,
+                ownerContext: context,
               ),
-            const SizedBox(width: 16),
-            _WorkItemMenu(
-              controller: controller,
-              entry: entry,
-              ownerContext: context,
-            ),
-            const SizedBox(width: 16),
-          ],
+              const SizedBox(width: 16),
+            ],
+          ),
         ),
       ),
     ),
@@ -646,62 +678,72 @@ class _WorkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = InkPalette.of(context);
-    return Material(
-      key: ValueKey('work-card-${entry.workId}'),
-      color: colors.background.withValues(alpha: .7),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: colors.line.withValues(alpha: .55)),
+    return GestureDetector(
+      onSecondaryTapDown: (details) => _showWorkMenuAt(
+        context: context,
+        controller: controller,
+        entry: entry,
+        anchor: details.globalPosition & const Size(1, 1),
+        alignRight: false,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => _openRecent(context, controller, entry),
-        child: LayoutBuilder(
-          builder: (context, constraints) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BookCover(
-                entry: entry,
-                services: controller.services,
-                width: constraints.maxWidth,
-                height: constraints.maxWidth / _bookCoverAspectRatio,
-                borderRadius: BorderRadius.zero,
-              ),
-              SizedBox(
-                height: _bookInfoHeight,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 10, right: 4),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          entry.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14, height: 1.4),
+      child: Material(
+        key: ValueKey('work-card-${entry.workId}'),
+        color: colors.background.withValues(alpha: .72),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
+          side: BorderSide(color: colors.line.withValues(alpha: .65)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(11),
+          hoverColor: colors.selection.withValues(alpha: .3),
+          onTap: () => _openRecent(context, controller, entry),
+          child: LayoutBuilder(
+            builder: (context, constraints) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BookCover(
+                  entry: entry,
+                  services: controller.services,
+                  width: constraints.maxWidth,
+                  height: constraints.maxWidth / _bookCoverAspectRatio,
+                  borderRadius: BorderRadius.zero,
+                ),
+                SizedBox(
+                  height: _bookInfoHeight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10, right: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            entry.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, height: 1.4),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      _WorkItemMenu(
-                        controller: controller,
-                        entry: entry,
-                        ownerContext: context,
-                        isCard: true,
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        _WorkItemMenu(
+                          controller: controller,
+                          entry: entry,
+                          ownerContext: context,
+                          isCard: true,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (entry.details.synopsis.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: _WorkSynopsis(
-                    text: entry.details.synopsis,
-                    fontSize: 12,
+                if (entry.details.synopsis.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: _WorkSynopsis(
+                      text: entry.details.synopsis,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -718,18 +760,18 @@ class LibraryActionsMenu extends StatelessWidget {
     tooltip: '书库管理',
     offset: const Offset(0, 6),
     itemBuilder: (_) => [
-      PopupMenuItem(
+      inkMenuItem(
         value: 'location',
         child: Text(
           controller.preferences.libraryRootPath == null ? '设置书库位置' : '更改书库位置',
         ),
       ),
-      const PopupMenuDivider(),
-      const PopupMenuItem(value: 'restore', child: Text('从备份恢复作品')),
-      const PopupMenuItem(value: 'trash', child: Text('作品回收站')),
+      inkMenuDivider,
+      inkMenuItem(value: 'restore', child: const Text('从备份恢复作品')),
+      inkMenuItem(value: 'trash', child: const Text('作品回收站')),
       if (controller.updates != null) ...[
-        const PopupMenuDivider(),
-        const PopupMenuItem(value: 'updates', child: Text('关于与更新')),
+        inkMenuDivider,
+        inkMenuItem(value: 'updates', child: const Text('关于与更新')),
       ],
     ],
     onSelected: (action) async {
@@ -749,25 +791,25 @@ class LibraryActionsMenu extends StatelessWidget {
         );
       }
     },
-    child: const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '书库管理',
-            style: TextStyle(
-              fontFamily: inkFontFamily,
-              fontFamilyFallback: inkFontFallback,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '书库管理',
+              style: TextStyle(
+                fontFamily: inkUiFontFamily,
+                fontFamilyFallback: inkUiFontFallback,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
             ),
-          ),
-          SizedBox(width: 8),
-          Icon(InkIcons.more, size: 16),
-        ],
+            const SizedBox(width: 6),
+            const Icon(InkIcons.more, size: 15),
+          ],
+        ),
       ),
-    ),
   );
 }
 
@@ -781,6 +823,100 @@ ButtonStyle _smallLibraryButton(InkPalette colors) => IconButton.styleFrom(
   hoverColor: colors.selection.withValues(alpha: .45),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
 );
+
+Future<void> _showWorkMenuAt({
+  required BuildContext context,
+  required WorkbenchController controller,
+  required RecentWork entry,
+  required Rect anchor,
+  double? viewportBottom,
+  bool alignRight = true,
+}) async {
+  final colors = InkPalette.of(context);
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final errorColor = Theme.of(context).colorScheme.error;
+  final overlay =
+      Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  const width = 116.0;
+  const estimatedHeight = 84.0;
+  final bottomLimit = viewportBottom ?? (overlay.size.height - 8);
+  var left = alignRight ? anchor.right - width : anchor.left;
+  left = left.clamp(8.0, overlay.size.width - width - 8.0);
+  var top = anchor.bottom + 6;
+  if (top + estimatedHeight > bottomLimit - 4) {
+    top = (anchor.top - estimatedHeight - 6).clamp(
+      8.0,
+      bottomLimit - estimatedHeight - 4,
+    );
+  }
+
+  PopupMenuItem<String> item(
+    String value,
+    String label,
+    IconData icon, {
+    bool destructive = false,
+  }) {
+    final textColor = destructive ? errorColor : colors.ink;
+    final iconColor = destructive ? errorColor : colors.muted;
+    return PopupMenuItem<String>(
+      value: value,
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          Icon(icon, size: 14.5, color: iconColor),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              color: textColor,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  final action = await showMenu<String>(
+    context: context,
+    position: RelativeRect.fromRect(
+      Rect.fromLTWH(left, top, width, 0),
+      Offset.zero & overlay.size,
+    ),
+    constraints: const BoxConstraints.tightFor(width: width),
+    color: colors.paper,
+    surfaceTintColor: Colors.transparent,
+    shadowColor: Colors.black.withValues(alpha: isDark ? .42 : .14),
+    elevation: 8,
+    menuPadding: const EdgeInsets.symmetric(vertical: 5),
+    clipBehavior: Clip.antiAlias,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+      side: BorderSide(color: colors.line.withValues(alpha: .85)),
+    ),
+    items: [
+      item('edit', '编辑', InkIcons.edit),
+      inkMenuDivider,
+      item('trash', '删除', InkIcons.trash, destructive: true),
+    ],
+  );
+  if (action == null || !context.mounted) return;
+  if (action == 'edit') {
+    await LibraryScreen.editWork(context, controller, entry);
+  } else {
+    final confirmed = await confirmAction(
+      context,
+      '删除《${entry.title}》？',
+      '作品将从本机书架移入“作品回收站”。稿件文件保留在原位置，可在“书库管理”中恢复。',
+      action: '移入回收站',
+    );
+    if (confirmed && context.mounted) {
+      await uiAction(context, () => controller.trashWork(entry));
+    }
+  }
+}
 
 class _WorkItemMenu extends StatelessWidget {
   const _WorkItemMenu({
@@ -797,26 +933,6 @@ class _WorkItemMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = InkPalette.of(context);
-    PopupMenuItem<String> item(String value, String label) {
-      final color = value == 'trash'
-          ? Theme.of(context).colorScheme.error
-          : colors.ink;
-      final text = Text(
-        label,
-        style: TextStyle(
-          fontSize: 13,
-          color: color,
-          fontWeight: FontWeight.w400,
-        ),
-      );
-      return PopupMenuItem<String>(
-        value: value,
-        height: 28,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: text,
-      );
-    }
-
     return Material(
       type: MaterialType.transparency,
       child: IconButton(
@@ -842,50 +958,17 @@ class _WorkItemMenu extends StatelessWidget {
           final button =
               trigger.localToGlobal(Offset.zero, ancestor: overlay) &
               trigger.size;
-          const width = 96.0;
           final viewportBottom =
               viewport.localToGlobal(Offset.zero, ancestor: overlay).dy +
               viewport.size.height;
-          var left = button.right + 6;
-          var top = button.top;
-          if (left + width > overlay.size.width - 8) {
-            left = button.left - width - 6;
-            if (!isCard) top = button.bottom + 12;
-          }
-          if (top + 64 > viewportBottom - 4) top = viewportBottom - 64 - 4;
-          final action = await showMenu<String>(
+          await _showWorkMenuAt(
             context: context,
-            position: RelativeRect.fromRect(
-              Rect.fromLTWH(left, top, width, 0),
-              Offset.zero & overlay.size,
-            ),
-            constraints: BoxConstraints.tightFor(width: width),
-            color: colors.background,
-            surfaceTintColor: Colors.transparent,
-            shadowColor: colors.ink.withValues(alpha: .10),
-            elevation: 2,
-            menuPadding: const EdgeInsets.all(4),
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-              side: BorderSide(color: colors.line.withValues(alpha: .25)),
-            ),
-            items: [item('edit', '编辑'), item('trash', '删除')],
+            controller: controller,
+            entry: entry,
+            anchor: button,
+            viewportBottom: viewportBottom,
+            alignRight: true,
           );
-          if (action == null || !context.mounted) return;
-          if (action == 'edit') {
-            await LibraryScreen.editWork(context, controller, entry);
-          } else {
-            final confirmed = await confirmAction(
-              context,
-              '删除《${entry.title}》？',
-              '作品将从本机书架移入“作品回收站”。稿件文件保留在原位置，可在“书库管理”中恢复。',
-              action: '移入回收站',
-            );
-            if (confirmed && context.mounted) {
-              await uiAction(context, () => controller.trashWork(entry));
-            }
-          }
         },
       ),
     );

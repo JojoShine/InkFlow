@@ -38,7 +38,6 @@ void main() {
           .toList();
       expect(icons.length, greaterThan(5));
       for (final icon in icons) {
-        if (icon == Icons.eco_outlined) continue;
         expect(
           icon.fontFamily,
           CupertinoIcons.iconFont,
